@@ -32,3 +32,22 @@ def test_blocked(url):
 def test_cli_blocked(capsys):
     assert main(["http://127.0.0.1:8080/admin", "--json"]) == 2
     assert "blocked" in capsys.readouterr().err.lower()
+
+
+def test_blocks_cgnat_and_sitelocal_literals():
+    from sec_ssrf_guard.core import is_safe_url
+
+    for url in (
+        "http://100.64.0.1/",
+        "http://100.100.100.200/",
+        "http://[fec0::1]/",
+        "http://[::ffff:100.100.100.200]/",
+    ):
+        assert is_safe_url(url) is False
+
+
+def test_blocks_hostname_resolving_to_cgnat_or_sitelocal():
+    from sec_ssrf_guard.core import is_safe_url
+
+    assert is_safe_url("http://metadata.internal.example/", resolver=lambda _: ["100.100.100.200"]) is False
+    assert is_safe_url("http://sitelocal.internal.example/", resolver=lambda _: ["fec0::1"]) is False

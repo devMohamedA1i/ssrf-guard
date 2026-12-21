@@ -17,12 +17,14 @@ def _blocked_ip(value):
     if mapped is not None:
         ip = mapped
     return (
-        ip.is_private
+        not ip.is_global
+        or ip.is_private
         or ip.is_loopback
         or ip.is_link_local
         or ip.is_multicast
         or ip.is_reserved
         or ip.is_unspecified
+        or getattr(ip, "is_site_local", False)
         or str(ip) == "169.254.169.254"
     )
 
