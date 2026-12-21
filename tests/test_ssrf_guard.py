@@ -49,5 +49,17 @@ def test_blocks_cgnat_and_sitelocal_literals():
 def test_blocks_hostname_resolving_to_cgnat_or_sitelocal():
     from sec_ssrf_guard.core import is_safe_url
 
-    assert is_safe_url("http://metadata.internal.example/", resolver=lambda _: ["100.100.100.200"]) is False
-    assert is_safe_url("http://sitelocal.internal.example/", resolver=lambda _: ["fec0::1"]) is False
+    assert (
+        is_safe_url(
+            "http://metadata.internal.example/",
+            resolver=lambda _: ["100.100.100.200"],
+        )
+        is False
+    )
+    assert (
+        is_safe_url(
+            "http://sitelocal.internal.example/",
+            resolver=lambda _: ["fec0::1"],
+        )
+        is False
+    )
